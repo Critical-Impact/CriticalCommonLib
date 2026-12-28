@@ -224,9 +224,9 @@ namespace CriticalCommonLib.Models
         {
             return zone switch
             {
-                PlotSize.Cottage => 20,
-                PlotSize.House => 30,
-                PlotSize.Mansion => 40,
+                PlotSize.Cottage => 40,
+                PlotSize.House => 60,
+                PlotSize.Mansion => 80,
                 _ => 0
             };
         }
@@ -235,11 +235,11 @@ namespace CriticalCommonLib.Models
         {
             return zone switch
             {
-                PlotSize.Cottage => 200,
-                PlotSize.House => 300,
-                PlotSize.Mansion => 400,
-                PlotSize.Apartment => 100,
-                PlotSize.Room => 100,
+                PlotSize.Cottage => 300,
+                PlotSize.House => 450,
+                PlotSize.Mansion => 600,
+                PlotSize.Apartment => 150,
+                PlotSize.Room => 150,
                 _ => 0
             };
         }

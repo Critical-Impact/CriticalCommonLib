@@ -717,6 +717,7 @@ namespace CriticalCommonLib.Services
             InventoryType.HousingInteriorStoreroom7, InventoryType.HousingInteriorStoreroom8,
             InventoryType.HousingInteriorStoreroom9, InventoryType.HousingInteriorStoreroom10,
             InventoryType.HousingInteriorStoreroom11,
+            InventoryType.HousingExteriorStoreroom,
             InventoryType.HousingExteriorStoreroom2,
         };
 
