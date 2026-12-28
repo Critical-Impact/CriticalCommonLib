@@ -690,9 +690,45 @@ namespace CriticalCommonLib.Services
             return Array.Empty<InventoryItem>();
         }
 
-        public bool IsBagLoaded(InventoryType type)
+        private unsafe bool IsContainerLoaded(InventoryType type)
         {
-            return _loadedInventories.Contains(type);
+            var inventoryManager = InventoryManager.Instance();
+            if (inventoryManager == null)
+            {
+                return false;
+            }
+
+            var container = inventoryManager->GetInventoryContainer(type);
+            return container != null && container->IsLoaded;
+        }
+
+        private readonly HashSet<InventoryType> _containerInfoOnlyBags = new()
+        {
+            InventoryType.RetainerPage1, InventoryType.RetainerPage2, InventoryType.RetainerPage3,
+            InventoryType.RetainerPage4, InventoryType.RetainerPage5, InventoryType.RetainerPage6,
+            InventoryType.RetainerPage7, InventoryType.RetainerEquippedItems, InventoryType.RetainerGil,
+            InventoryType.RetainerCrystals, InventoryType.RetainerMarket,
+            InventoryType.FreeCompanyPage1, InventoryType.FreeCompanyPage2, InventoryType.FreeCompanyPage3,
+            InventoryType.FreeCompanyPage4, InventoryType.FreeCompanyPage5, InventoryType.FreeCompanyGil,
+            InventoryType.FreeCompanyCrystals,
+            InventoryType.HousingInteriorStoreroom1, InventoryType.HousingInteriorStoreroom2,
+            InventoryType.HousingInteriorStoreroom3, InventoryType.HousingInteriorStoreroom4,
+            InventoryType.HousingInteriorStoreroom5, InventoryType.HousingInteriorStoreroom6,
+            InventoryType.HousingInteriorStoreroom7, InventoryType.HousingInteriorStoreroom8,
+            InventoryType.HousingInteriorStoreroom9, InventoryType.HousingInteriorStoreroom10,
+            InventoryType.HousingInteriorStoreroom11,
+            InventoryType.HousingExteriorStoreroom,
+            InventoryType.HousingExteriorStoreroom2,
+        };
+
+        private unsafe bool IsBagAvailable(InventoryType type)
+        {
+            return _loadedInventories.Contains(type) || (_containerInfoOnlyBags.Contains(type) && IsContainerLoaded(type));
+        }
+
+        public unsafe bool IsBagLoaded(InventoryType type)
+        {
+            return IsBagAvailable(type);
         }
 
         public void ClearRetainerCache(ulong retainerId)
@@ -1384,7 +1420,7 @@ namespace CriticalCommonLib.Services
             for (var b = 0; b < _houseBagTypes.Length; b++)
             {
                 var bagType = _houseBagTypes[b];
-                if (_loadedInventories.Contains(bagType))
+                if (IsBagAvailable(bagType))
                 {
                     InMemory.Add(bagType);
                     var bag = InventoryManager.Instance()->GetInventoryContainer(bagType);
@@ -1508,7 +1544,7 @@ namespace CriticalCommonLib.Services
             for (var b = 0; b < _freeCompanyBagTypes.Length; b++)
             {
                 var bagType = _freeCompanyBagTypes[b];
-                if (_loadedInventories.Contains(bagType))
+                if (IsBagAvailable(bagType))
                 {
                     InMemory.Add(bagType);
                     var bag = InventoryManager.Instance()->GetInventoryContainer(bagType);
@@ -1749,17 +1785,17 @@ namespace CriticalCommonLib.Services
         public unsafe void ParseRetainerBags(InventorySortOrder currentSortOrder, BagChangeContainer changeSet)
         {
             var currentRetainer = _characterMonitor.ActiveRetainerId;
-            if (currentRetainer != 0 && _loadedInventories.Contains(InventoryType.RetainerPage1) &&
-                _loadedInventories.Contains(InventoryType.RetainerPage2) &&
-                _loadedInventories.Contains(InventoryType.RetainerPage3) &&
-                _loadedInventories.Contains(InventoryType.RetainerPage4) &&
-                _loadedInventories.Contains(InventoryType.RetainerPage5) &&
-                _loadedInventories.Contains(InventoryType.RetainerPage6) &&
-                _loadedInventories.Contains(InventoryType.RetainerPage7) &&
-                _loadedInventories.Contains(InventoryType.RetainerEquippedItems) &&
-                _loadedInventories.Contains(InventoryType.RetainerGil) &&
-                _loadedInventories.Contains(InventoryType.RetainerCrystals) &&
-                _loadedInventories.Contains(InventoryType.RetainerMarket)
+            if (currentRetainer != 0 && IsBagAvailable(InventoryType.RetainerPage1) &&
+                IsBagAvailable(InventoryType.RetainerPage2) &&
+                IsBagAvailable(InventoryType.RetainerPage3) &&
+                IsBagAvailable(InventoryType.RetainerPage4) &&
+                IsBagAvailable(InventoryType.RetainerPage5) &&
+                IsBagAvailable(InventoryType.RetainerPage6) &&
+                IsBagAvailable(InventoryType.RetainerPage7) &&
+                IsBagAvailable(InventoryType.RetainerEquippedItems) &&
+                IsBagAvailable(InventoryType.RetainerGil) &&
+                IsBagAvailable(InventoryType.RetainerCrystals) &&
+                IsBagAvailable(InventoryType.RetainerMarket)
                )
             {
                 if (!InMemoryRetainers.ContainsKey(currentRetainer))
